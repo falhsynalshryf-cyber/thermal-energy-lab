@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f97316">
+  <meta name="description" content="مختبر تفاعلي عربي لتعلّم الطاقة الحرارية عبر ست تجارب ومحاكاة وحاسبة حرارة.">
+  <title>مختبر الطاقة الحرارية التفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #526078;
+      --orange: #ea580c;
+      --gold: #f59e0b;
+      --blue: #0284c7;
+      --line: #e2e8f0;
+      --paper: #fff;
+      --shadow: 0 14px 36px #17203312;
+      font-family: Cairo, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.7;
+      background:
+        radial-gradient(circle at 12% 8%, #fb923c33, transparent 30rem),
+        radial-gradient(circle at 90% 15%, #38bdf833, transparent 32rem),
+        linear-gradient(135deg, #fff7ed, #fef3c7 48%, #e0f2fe);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .container { max-width: 1180px; margin: auto; padding: 22px 18px 60px; }
+    .hero {
+      position: relative; overflow: hidden; color: white; padding: 28px;
+      border-radius: 28px; background: linear-gradient(120deg, #f97316, #f59e0b 54%, #0284c7);
+      box-shadow: 0 18px 42px #ea580c30;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 230px; height: 230px; left: -60px; top: -90px;
+      border-radius: 50%; background: #ffffff24; pointer-events: none;
+    }
+    .hero-top, .toolbar, .progress-head, .exp-top, .range-head, .calc-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .hero-top, .hero h1, .hero p { position: relative; z-index: 1; }
+    .hero h1 { margin: 16px 0 5px; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.3; }
+    .hero p { max-width: 790px; margin: 0; }
+    .hero-badge, .button.glass {
+      color: white; background: #ffffff29; border: 1px solid #ffffff5c; backdrop-filter: blur(8px);
+    }
+    .hero-badge { border-radius: 999px; padding: 5px 13px; font-weight: 800; }
+    .toolbar { justify-content: flex-start; }
+    .button {
+      border: 0; border-radius: 13px; padding: 9px 15px; font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button.primary { color: #fff; background: linear-gradient(135deg, var(--orange), var(--gold)); box-shadow: 0 7px 18px #ea580c38; }
+    .button.secondary { color: var(--ink); background: #f1f5f9; border: 1px solid var(--line); }
+    .button.glass:hover { background: #ffffff42; }
+    .panel, .card, .experiment, .certificate {
+      background: #ffffffed; border: 1px solid var(--line); box-shadow: var(--shadow);
+    }
+    .progress { margin-top: 18px; padding: 17px 21px; border-radius: 21px; }
+    .progress-head { font-weight: 800; }
+    .track { height: 13px; overflow: hidden; margin-top: 9px; border-radius: 20px; background: #e2e8f0; }
+    .fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #f97316, #eab308, #10b981, #0284c7); transition: width .4s ease; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .badge { padding: 4px 11px; border-radius: 99px; color: #64748b; background: #f1f5f9; border: 1px dashed #cbd5e1; font-size: .82rem; font-weight: 700; }
+    .badge.unlocked { color: #065f46; background: #ecfdf5; border: 1px solid #34d399; }
+    .section-title { display: flex; align-items: center; gap: 11px; margin: 32px 0 14px; font-size: clamp(1.35rem, 2.5vw, 1.8rem); }
+    .section-icon { display: grid; place-items: center; flex: 0 0 43px; height: 43px; border-radius: 14px; color: white; background: linear-gradient(135deg, var(--orange), var(--gold)); }
+    .concepts, .lab { display: grid; gap: 16px; }
+    .concepts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card { padding: 18px; border-radius: 20px; }
+    .card h3 { margin: 0 0 5px; color: var(--orange); font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .equation { margin-top: 16px; padding: 19px; border: 2px solid #fdba74; border-radius: 22px; background: linear-gradient(135deg, #fffbeb, #fff7ed, #f0f9ff); }
+    .formula { max-width: 500px; margin: 0 auto 15px; padding: 10px; text-align: center; direction: ltr; border-radius: 15px; background: white; color: #9a3412; font-size: 2rem; font-weight: 900; }
+    .symbols, .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .symbol { padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 13px; background: white; }
+    .symbol strong { display: block; color: var(--orange); }
+    .calc { margin-top: 15px; padding: 16px; border-radius: 17px; background: white; border: 1px solid var(--line); }
+    .calc-head { margin-bottom: 12px; font-weight: 800; }
+    label { display: block; margin-bottom: 4px; font-size: .9rem; font-weight: 800; }
+    .field input, .field select, .name-input {
+      width: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid #cbd5e1;
+      border-radius: 11px; background: #f8fafc; font-weight: 700;
+    }
+    .result { display: grid; place-items: center; min-height: 70px; padding: 7px; color: white; text-align: center; font-weight: 800; border-radius: 13px; background: linear-gradient(135deg, var(--orange), var(--gold)); }
+    .result span { display: block; direction: ltr; font-size: 1.35rem; font-weight: 900; }
+    .lab { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 19px; }
+    .experiment { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 19px; border-radius: 22px; }
+    .experiment.completed { border-color: #34d399; }
+    .exp-num, .status { padding: 3px 10px; border-radius: 99px; font-size: .8rem; font-weight: 800; }
+    .exp-num { color: white; background: var(--blue); }
+    .status { color: #64748b; background: #f1f5f9; }
+    .status.done { color: #15803d; background: #dcfce7; }
+    .exp-title { margin: 8px 0 3px; font-size: 1.18rem; }
+    .exp-desc { margin: 0; color: var(--muted); font-size: .9rem; }
+    .stage { position: relative; display: grid; place-items: center; height: 195px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(#f8fafc, #eef2ff); }
+    .control { padding: 11px 13px; border: 1px solid var(--line); border-radius: 15px; background: #f8fafc; }
+    .range-head { margin-bottom: 4px; font-size: .9rem; font-weight: 800; }
+    .value { direction: ltr; color: var(--orange); }
+    input[type=range] { width: 100%; accent-color: var(--orange); }
+    .metrics { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .metric { padding: 3px 9px; color: #334155; background: white; border: 1px solid var(--line); border-radius: 9px; font-size: .8rem; font-weight: 700; }
+    /* Water pot */
+    .pot-wrap { position: relative; width: 145px; height: 124px; margin-top: 26px; }
+    .pot { position: relative; height: 100%; overflow: hidden; border: 4px solid #475569; border-top: 0; border-radius: 0 0 24px 24px; }
+    .water { position: absolute; inset: auto 0 0; height: 70%; background: linear-gradient(#38bdf8bb, #0284c7); }
+    .burner { position: absolute; left: 12%; right: 12%; bottom: -12px; height: 11px; border-radius: 99px; background: #ef4444; opacity: .3; box-shadow: 0 0 17px #ef4444; }
+    .bubble { position: absolute; bottom: 7px; border-radius: 50%; background: #ffffffd9; transition: bottom 1s linear, opacity 1s; }
+    .pot-boiling { animation: shake .25s infinite; }
+    @keyframes shake { 50% { transform: translateY(-2px) rotate(1deg); } }
+    /* Bulb */
+    .bulb-stage { background: radial-gradient(circle, #1e293b, #0f172a); }
+    .bulb { display: grid; place-items: center; width: 95px; height: 95px; border: 3px solid #ffffffa6; border-radius: 50% 50% 42% 42%; background: #fef08a; font-size: 2rem; transition: .25s; }
+    .bulb-base { width: 43px; height: 20px; margin: -3px auto 0; border-radius: 0 0 9px 9px; background: linear-gradient(#94a3b8, #475569); }
+    /* Iron */
+    .crucible { display: grid; place-items: center; width: 140px; height: 108px; border: 3px solid #64748b; border-radius: 13px 13px 34px 34px; background: linear-gradient(#334155, #1e293b); }
+    .iron { width: 90px; height: 54px; border-radius: 17px; background: #64748b; transition: .25s; }
+    /* Expansion */
+    .rod-track { position: relative; width: 82%; height: 24px; padding: 4px; border-radius: 99px; background: #e2e8f0; }
+    .rod { height: 100%; width: 65%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width .25s, background .25s; }
+    /* Solar */
+    .solar-stage { background: linear-gradient(#bae6fd 0 65%, #bbf7d0 65%); }
+    .sun { position: absolute; left: 20px; top: 16px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(#fef08a, #f59e0b); box-shadow: 0 0 25px #f59e0b; transition: .25s; }
+    .cloud { position: absolute; right: 24px; top: 29px; width: 75px; height: 24px; border-radius: 99px; background: white; box-shadow: 15px -8px 0 3px white, -12px -4px 0 2px #ffffffed; transition: .25s; }
+    .panel-solar { position: absolute; bottom: 18px; width: 124px; height: 52px; border: 3px solid #cbd5e1; border-radius: 9px; background: repeating-linear-gradient(90deg, transparent 0 37px, #ffffff80 38px 40px), linear-gradient(135deg, #1d4ed8, #0284c7); transition: transform .25s; }
+    /* Equilibrium */
+    .eq-wrap { display: flex; align-items: center; gap: 14px; }
+    .eq-body { display: grid; place-content: center; width: 82px; height: 82px; border-radius: 20px; color: white; text-align: center; font-size: .82rem; font-weight: 900; box-shadow: 0 7px 16px #17203324; }
+    /* Certificate */
+    .certificate-section { margin-top: 34px; padding: 23px; border: 2px solid var(--gold); border-radius: 25px; background: white; box-shadow: var(--shadow); }
+    .cert-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 17px; }
+    .name-input { flex: 1 1 230px; }
+    .certificate { padding: 26px 20px; text-align: center; border: 3px double #d97706; border-radius: 21px; background: linear-gradient(135deg, #fffbeb, #fff7ed 55%, #f0f9ff); }
+    .ribbon { display: inline-block; padding: 4px 15px; border-radius: 99px; color: white; font-weight: 800; background: linear-gradient(135deg, var(--orange), var(--gold)); }
+    .certificate h3 { margin: 9px 0; color: #7c2d12; font-size: clamp(1.35rem, 3vw, 2rem); }
+    .student { display: inline-block; margin: 8px; padding: 3px 20px 6px; border-bottom: 2px dashed var(--gold); color: var(--blue); font-size: 1.7rem; font-weight: 900; }
+    .quote { max-width: 700px; margin: 12px auto; padding: 13px; border: 1px solid #fde68a; border-radius: 15px; background: #ffffffcf; color: #334155; font-weight: 700; }
+    .cert-meta { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; padding-top: 13px; border-top: 1px solid #fcd34d; font-weight: 800; }
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+    #toast { position: fixed; z-index: 11; bottom: 20px; left: 50%; padding: 10px 18px; border-radius: 99px; color: white; background: #0f172a; opacity: 0; transform: translate(-50%, 80px); transition: .25s; pointer-events: none; }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 600px) {
+      .container { padding: 12px 12px 40px; }
+      .hero { padding: 20px; border-radius: 22px; }
+      .hero-top { align-items: flex-start; }
+      .toolbar { gap: 7px; }
+      .button { padding: 8px 11px; font-size: .85rem; }
+      .progress, .certificate-section { padding: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      body { background: white; }
+      .hero, .progress, .section-title:not(.cert-title), .concepts, .equation, .lab, .cert-form, #toast, #confetti { display: none !important; }
+      .container, .certificate-section { margin: 0; padding: 0; border: 0; box-shadow: none; }
+      .certificate { border: 3px solid #d97706; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="hero-badge">⚛️ فيزياء الطاقة الحرارية • مختبر تفاعلي</span>
+        <div class="toolbar">
+          <button class="button glass" id="soundButton" type="button">🔊 الصوت: مفعل</button>
+          <button class="button glass" id="celebrateButton" type="button">🎊 احتفال</button>
+          <button class="button glass" id="certificateLink" type="button">📜 شهادة الإتمام</button>
+        </div>
+      </div>
+      <h1>مختبر الطاقة الحرارية التفاعلي</h1>
+      <p>اكتشفي كيف تتحرك الجزيئات وتتحول الطاقة عبر ست تجارب فيزيائية حية، وحاسبة فورية لكمية الحرارة، وشهادة إتمام تفاعلية.</p>
+    </header>
+
+    <section class="panel progress" aria-label="تقدم المختبر">
+      <div class="progress-head"><span id="progressText">إنجاز التجارب: 0 من 6 (0%)</span><span>🏅 اجمعي الشارات بإكمال التجارب</span></div>
+      <div class="track" role="progressbar" aria-label="نسبة إكمال التجارب" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div class="fill" id="progressFill"></div></div>
+      <div class="badges">
+        <span class="badge" data-exp="1">🫧 شارة الغليان</span><span class="badge" data-exp="2">💡 شارة التوهج</span>
+        <span class="badge" data-exp="3">🔥 شارة انصهار الحديد</span><span class="badge" data-exp="4">📏 شارة التمدد</span>
+        <span class="badge" data-exp="5">☀️ شارة الطاقة الشمسية</span><span class="badge" data-exp="6">⚖️ شارة الاتزان</span>
+      </div>
+    </section>
+
+    <h2 class="section-title"><span class="section-icon">📘</span> 1. المفاهيم الفيزيائية والمعادلة</h2>
+    <section class="concepts" aria-label="مفاهيم الطاقة الحرارية">
+      <article class="card"><h3>الطاقة الحرارية</h3><p>مجموع الطاقة الحركية العشوائية وطاقة الوضع لجسيمات المادة. زيادة حركة الجزيئات ترفع درجة الحرارة.</p></article>
+      <article class="card"><h3>طرق انتقال الحرارة</h3><p>تنتقل الحرارة من الجسم الأعلى حرارة إلى الأقل عبر التوصيل في المواد، والحمل في الموائع، والإشعاع.</p></article>
+      <article class="card"><h3>الحرارة النوعية (c)</h3><p>الحرارة اللازمة لرفع حرارة كيلوجرام واحد من المادة درجة مئوية واحدة. للماء حرارة نوعية مرتفعة.</p></article>
+      <article class="card"><h3>تحولات الطاقة</h3><p>تتحول الطاقة من شكل لآخر؛ كالكهربائية إلى ضوئية وحرارية، أو الشمسية إلى حرارية.</p></article>
+    </section>
+    <section class="equation">
+      <div class="formula">Q = m · c · ΔT</div>
+      <div class="symbols">
+        <div class="symbol"><strong>Q — كمية الحرارة</strong><span>تقاس بالجول (J) أو الكيلوجول (kJ).</span></div>
+        <div class="symbol"><strong>m — الكتلة</strong><span>تقاس بالكيلوجرام (kg).</span></div>
+        <div class="symbol"><strong>c — الحرارة النوعية</strong><span>تقاس بـ J/(kg·°C).</span></div>
+        <div class="symbol"><strong>ΔT — التغير الحراري</strong><span>الحرارة النهائية ناقص الابتدائية.</span></div>
+      </div>
+      <div class="calc">
+        <div class="calc-head"><strong>🧮 حاسبة كمية الحرارة</strong><button class="button secondary" id="syncCalc" type="button">🔄 مزامنة مع تجربة الماء</button></div>
+        <div class="calc-grid">
+          <div class="field"><label for="substance">المادة (لتحديد c)</label><select id="substance"><option value="4184">الماء (4184 J/kg·°C)</option><option value="450">الحديد (450 J/kg·°C)</option><option value="900">الألمنيوم (900 J/kg·°C)</option><option value="385">النحاس (385 J/kg·°C)</option></select></div>
+          <div class="field"><label for="mass">الكتلة m (kg)</label><input id="mass" type="number" step="0.1" min="0" value="1"></div>
+          <div class="field"><label for="deltaT">التغير في الحرارة ΔT (°C)</label><input id="deltaT" type="number" step="1" value="75"></div>
+          <div class="result">كمية الحرارة (Q)<span id="calcOutput">313,800 J</span></div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title"><span class="section-icon">🧪</span> 2. المختبر الافتراضي والتجارب الست</h2>
+    <section class="lab" aria-label="التجارب التفاعلية">
+      <article class="experiment" id="card1">
+        <div><div class="exp-top"><span class="exp-num">التجربة 1</span><span class="status" id="status1">قيد الاستكشاف</span></div><h3 class="exp-title">غليان الماء في القدر</h3><p class="exp-desc">ارفعي الحرارة حتى 100°C لمشاهدة تسارع الجزيئات والفقاعات.</p></div>
+        <div class="stage" id="stage1"><div class="pot-wrap" id="potWrap"><div class="pot" id="pot"><div class="water" id="water"></div></div><div class="burner" id="burner"></div></div></div>
+        <div class="control"><div class="range-head"><label for="temp1">درجة الحرارة</label><span class="value" id="temp1Value">25°C</span></div><input id="temp1" type="range" min="0" max="120" value="25"><div class="metrics"><span class="metric" id="state1">الحالة: سائل هادئ</span><span class="metric" id="speed1">سرعة الجزيئات: منخفضة</span></div></div>
+      </article>
+      <article class="experiment" id="card2">
+        <div><div class="exp-top"><span class="exp-num">التجربة 2</span><span class="status" id="status2">قيد الاستكشاف</span></div><h3 class="exp-title">توهج اللمبة وتغير لونها</h3><p class="exp-desc">تحكمي في الطاقة ولاحظي تغير سطوع المصباح ولونه.</p></div>
+        <div class="stage bulb-stage"><div><div class="bulb" id="bulb">💡</div><div class="bulb-base"></div></div></div>
+        <div class="control"><div class="range-head"><label for="power2">الطاقة المدخلة</label><span class="value" id="power2Value">20%</span></div><input id="power2" type="range" min="0" max="100" value="20"><div class="metrics"><span class="metric" id="lum2">السطوع: خافت</span><span class="metric" id="color2">الطيف: أصفر دافئ</span></div></div>
+      </article>
+      <article class="experiment" id="card3">
+        <div><div class="exp-top"><span class="exp-num">التجربة 3</span><span class="status" id="status3">قيد الاستكشاف</span></div><h3 class="exp-title">انصهار الحديد</h3><p class="exp-desc">ارفعي حرارة البوتقة لمشاهدة الحديد يتوهج ثم ينصهر.</p></div>
+        <div class="stage"><div class="crucible"><div class="iron" id="iron"></div></div></div>
+        <div class="control"><div class="range-head"><label for="temp3">حرارة البوتقة</label><span class="value" id="temp3Value">300°C</span></div><input id="temp3" type="range" min="25" max="1600" value="300"><div class="metrics"><span class="metric" id="phase3">الحالة: صلب</span><span class="metric" id="glow3">التوهج: رمادي معدني</span></div></div>
+      </article>
+      <article class="experiment" id="card4">
+        <div><div class="exp-top"><span class="exp-num">التجربة 4</span><span class="status" id="status4">قيد الاستكشاف</span></div><h3 class="exp-title">التمدد الحراري</h3><p class="exp-desc">شاهدي كيف يتمدد القضيب المعدني وتنتقل الحرارة خلاله.</p></div>
+        <div class="stage"><div class="rod-track"><div class="rod" id="rod"></div></div></div>
+        <div class="control"><div class="range-head"><label for="heat4">مستوى التسخين</label><span class="value" id="heat4Value">25%</span></div><input id="heat4" type="range" min="0" max="100" value="25"><div class="metrics"><span class="metric" id="exp4">التمدد: طفيف</span><span class="metric" id="cond4">التوصيل: جارٍ عبر القضيب</span></div></div>
+      </article>
+      <article class="experiment" id="card5">
+        <div><div class="exp-top"><span class="exp-num">التجربة 5</span><span class="status" id="status5">قيد الاستكشاف</span></div><h3 class="exp-title">الطاقة الحرارية من الشمس</h3><p class="exp-desc">غيّري كثافة السحب وزاوية المجمع الشمسي لملاحظة كفاءته.</p></div>
+        <div class="stage solar-stage"><div class="sun" id="sun"></div><div class="cloud" id="cloud"></div><div class="panel-solar" id="solarPanel"></div></div>
+        <div class="control"><div class="range-head"><label for="cloud5">السحب (0% صافية ← 100% غائمة)</label><span class="value" id="cloud5Value">20%</span></div><input id="cloud5" type="range" min="0" max="100" value="20"><div class="range-head"><label for="angle5">زاوية المجمع</label><span class="value" id="angle5Value">35°</span></div><input id="angle5" type="range" min="0" max="70" value="35"><div class="metrics"><span class="metric" id="solarTemp">حرارة المجمع: 44°C</span><span class="metric" id="solarEff">الكفاءة الشمسية: مرتفعة</span></div></div>
+      </article>
+      <article class="experiment" id="card6">
+        <div><div class="exp-top"><span class="exp-num">التجربة 6</span><span class="status" id="status6">قيد الاستكشاف</span></div><h3 class="exp-title">التبريد والاتزان الحراري</h3><p class="exp-desc">راقبي انتقال الحرارة حتى يقترب الجسم الساخن والوسط من الاتزان.</p></div>
+        <div class="stage"><div class="eq-wrap"><div class="eq-body" id="hotBody"><span>جسم ساخن</span><span id="hotTemp">90°C</span></div><strong>⇄</strong><div class="eq-body" id="coolBody"><span>الوسط</span><span id="coolTemp">20°C</span></div></div></div>
+        <div class="control"><div class="range-head"><label for="time6">زمن التبادل الحراري</label><span class="value" id="time6Value">0 دقيقة</span></div><input id="time6" type="range" min="0" max="60" value="0"><div class="metrics"><span class="metric" id="eqState">الحالة: انتقال حراري نشط</span><span class="metric" id="motion">حركة الجزيئات: سريعة في الجسم الساخن</span></div></div>
+      </article>
+    </section>
+
+    <section class="certificate-section" id="certificateSection">
+      <h2 class="section-title" style="margin-top:0"><span class="section-icon">🎓</span> 3. شهادة الإتمام التفاعلية</h2>
+      <div class="cert-form"><input class="name-input" id="studentName" type="text" value="فرح الشريف" placeholder="اكتبي اسم الطالبة هنا" aria-label="اسم الطالبة"><button class="button primary" id="printButton" type="button">🖨️ طباعة أو حفظ الشهادة PDF</button><button class="button secondary" id="certCelebrate" type="button">✨ تأثير احتفالي</button></div>
+      <div class="certificate">
+        <div class="ribbon">🌟 شهادة تقدير وتميز فيزيائي 🌟</div>
+        <h3>شهادة إتمام مختبر الطاقة الحرارية التفاعلي</h3>
+        <p>تُمنح هذه الشهادة بكل فخر إلى:</p>
+        <div class="student" id="certStudent">فرح الشريف</div>
+        <p class="quote">«في كل شعلة تضيء، وقطرة ماء تغلي، وشمس تمنح الدفء، تختبئ قصة مدهشة من الفيزياء. شغفكِ باستكشاف الطاقة الحرارية هو الشرارة الأولى نحو اكتشافات علمية عظيمة!»</p>
+        <div class="cert-meta"><div>👩‍🎓 الطالبة: <span id="certFrom">فرح الشريف</span></div><div>👩‍🏫 المعلمة: منال الجهني</div><div>📅 التاريخ: <span id="certDate"></span></div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const completed = new Set();
+    let toastTimer;
+    let soundEnabled = true;
+    let audioContext;
+    let pieces = [];
+    let animation;
+    const canvas = $("confetti");
+    const ctx = canvas.getContext("2d");
+    const resizeCanvas = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+    }
+    function tone(frequency = 580) {
+      if (!soundEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.14);
+      oscillator.connect(gain); gain.connect(audioContext.destination);
+      oscillator.start(); oscillator.stop(audioContext.currentTime + 0.14);
+    }
+    function completeExperiment(number, label) {
+      if (completed.has(number)) return;
+      completed.add(number);
+      $(`card${number}`).classList.add("completed");
+      $(`status${number}`).textContent = "✓ مكتملة";
+      $(`status${number}`).classList.add("done");
+      document.querySelector(`[data-exp="${number}"]`).classList.add("unlocked");
+      const count = completed.size;
+      const percent = Math.round(count / 6 * 100);
+      $("progressText").textContent = `إنجاز التجارب: ${count} من 6 (${percent}%)`;
+      $("progressFill").style.width = `${percent}%`;
+      $("progressFill").parentElement.setAttribute("aria-valuenow", count);
+      tone(650 + number * 45);
+      toast(`🏅 أحسنتِ! فُتحت ${label}`);
+      if (count === 6) setTimeout(() => celebrate("مبارك! أكملتِ التجارب الست! 🏆"), 350);
+    }
+    function updateCalc() {
+      const mass = Number($("mass").value);
+      const delta = Number($("deltaT").value);
+      const heat = mass * Number($("substance").value) * delta;
+      $("calcOutput").textContent = `${Number.isFinite(heat) ? Math.round(heat).toLocaleString("en-US") : 0} J`;
+    }
+    ["mass", "deltaT", "substance"].forEach((id) => $(id).addEventListener("input", updateCalc));
+    $("syncCalc").addEventListener("click", () => {
+      $("substance").value = "4184";
+      $("deltaT").value = Math.max(0, Number($("temp1").value) - 25);
+      updateCalc();
+      toast(`تمت مزامنة ΔT = ${$("deltaT").value}°C`);
+    });
+
+    $("temp1").addEventListener("input", () => {
+      const temp = Number($("temp1").value);
+      $("temp1Value").textContent = `${temp}°C`;
+      $("burner").style.opacity = 0.2 + Math.min(temp / 100, 1) * 0.8;
+      $("water").style.background = `linear-gradient(#38bdf8${Math.round(75 - Math.min(temp / 100, 1) * 25).toString(16)}, #0284c7)`;
+      $("potWrap").classList.toggle("pot-boiling", temp >= 100);
+      if (temp >= 100) {
+        $("state1").textContent = "الحالة: غليان وتبخر ♨️";
+        $("speed1").textContent = "سرعة الجزيئات: عالية جداً";
+        completeExperiment(1, "شارة الغليان");
+      } else if (temp >= 70) {
+        $("state1").textContent = "الحالة: فقاعات تسخين نشطة";
+        $("speed1").textContent = "سرعة الجزيئات: سريعة";
+      } else if (temp >= 35) {
+        $("state1").textContent = "الحالة: ارتفاع تدريجي للحرارة";
+        $("speed1").textContent = "سرعة الجزيئات: متوسطة";
+      } else {
+        $("state1").textContent = "الحالة: سائل هادئ";
+        $("speed1").textContent = "سرعة الجزيئات: منخفضة";
+      }
+      if (temp >= 55 && Math.random() > 0.55) {
+        const bubble = document.createElement("span");
+        bubble.className = "bubble";
+        const size = 5 + Math.random() * 8;
+        bubble.style.cssText = `width:${size}px;height:${size}px;left:${12 + Math.random() * 76}%`;
+        $("pot").append(bubble);
+        requestAnimationFrame(() => { bubble.style.bottom = "68%"; bubble.style.opacity = ".15"; });
+        setTimeout(() => bubble.remove(), 1900);
+      }
+    });
+    $("power2").addEventListener("input", () => {
+      const power = Number($("power2").value);
+      $("power2Value").textContent = `${power}%`;
+      const bulb = $("bulb");
+      const color = power > 75 ? "#fef9c3" : power > 35 ? "#facc15" : power > 0 ? "#fb923c" : "#334155";
+      bulb.style.background = color;
+      bulb.style.transform = `scale(${0.92 + power / 100 * 0.22})`;
+      bulb.style.boxShadow = `0 0 ${Math.round(power * .65)}px ${color}`;
+      $("lum2").textContent = `السطوع: ${power > 75 ? "عالٍ جداً" : power > 35 ? "واضح" : power > 0 ? "خافت" : "منطفئة تقريباً"}`;
+      $("color2").textContent = `الطيف: ${power > 75 ? "أبيض ذهبي ساطع" : power > 35 ? "أصفر مشرق" : power > 0 ? "برتقالي دافئ" : "رمادي خافت"}`;
+      if (power >= 75) completeExperiment(2, "شارة التوهج الضوئي");
+    });
+    $("temp3").addEventListener("input", () => {
+      const temp = Number($("temp3").value);
+      $("temp3Value").textContent = `${temp}°C`;
+      const iron = $("iron");
+      if (temp < 650) {
+        iron.style.cssText = "background:#64748b;box-shadow:none;border-radius:17px;height:54px;width:90px";
+        $("phase3").textContent = "الحالة: صلب"; $("glow3").textContent = "التوهج: رمادي معدني";
+      } else if (temp < 1150) {
+        iron.style.cssText = "background:#dc2626;box-shadow:0 0 24px #dc2626;border-radius:20px;height:54px;width:90px";
+        $("phase3").textContent = "الحالة: صلب متوهج"; $("glow3").textContent = "التوهج: أحمر حراري";
+      } else if (temp < 1538) {
+        iron.style.cssText = "background:#f97316;box-shadow:0 0 34px #f97316;border-radius:26px;height:48px;width:90px";
+        $("phase3").textContent = "الحالة: بداية الانصهار"; $("glow3").textContent = "التوهج: برتقالي حار";
+      } else {
+        iron.style.cssText = "background:linear-gradient(90deg,#facc15,#f97316,#ef4444);box-shadow:0 0 42px #facc15;border-radius:36px;height:34px;width:112px";
+        $("phase3").textContent = "الحالة: منصهر وسائل 🔥"; $("glow3").textContent = "التوهج: أصفر برتقالي";
+        completeExperiment(3, "شارة انصهار الحديد");
+      }
+    });
+    $("heat4").addEventListener("input", () => {
+      const heat = Number($("heat4").value);
+      $("heat4Value").textContent = `${heat}%`;
+      $("rod").style.width = `${55 + heat * .42}%`;
+      if (heat < 35) {
+        $("rod").style.background = "linear-gradient(90deg,#38bdf8,#818cf8)";
+        $("exp4").textContent = "التمدد: طفيف جداً"; $("cond4").textContent = "التوصيل: بطيء";
+      } else if (heat < 75) {
+        $("rod").style.background = "linear-gradient(90deg,#f59e0b,#38bdf8)";
+        $("exp4").textContent = "التمدد: ملحوظ"; $("cond4").textContent = "التوصيل: يتقدم عبر المادة";
+      } else {
+        $("rod").style.background = "linear-gradient(90deg,#ef4444,#f97316,#facc15)";
+        $("exp4").textContent = "التمدد: واضح ومرتفع"; $("cond4").textContent = "التوصيل: سريع وممتد";
+        completeExperiment(4, "شارة التمدد الحراري");
+      }
+    });
+    function updateSolar() {
+      const cloud = Number($("cloud5").value);
+      const angle = Number($("angle5").value);
+      $("cloud5Value").textContent = `${cloud}%`; $("angle5Value").textContent = `${angle}°`;
+      const sunFactor = 1 - cloud / 100;
+      const efficiency = Math.max(.05, sunFactor * (1 - Math.abs(angle - 35) / 110));
+      $("sun").style.opacity = .35 + sunFactor * .65;
+      $("cloud").style.opacity = .25 + cloud / 100 * .75;
+      $("solarPanel").style.transform = `rotate(${(angle - 35) * -.35}deg)`;
+      $("solarTemp").textContent = `حرارة المجمع: ${Math.round(22 + efficiency * 68)}°C`;
+      $("solarEff").textContent = `الكفاءة الشمسية: ${efficiency >= .7 ? "مرتفعة جداً ☀️" : efficiency >= .35 ? "متوسطة" : "منخفضة"}`;
+      if (efficiency >= .7) completeExperiment(5, "شارة الطاقة الشمسية");
+    }
+    $("cloud5").addEventListener("input", updateSolar); $("angle5").addEventListener("input", updateSolar);
+    $("time6").addEventListener("input", () => {
+      const mins = Number($("time6").value);
+      const hot = Math.round(90 - 35 * mins / 60);
+      const cool = Math.round(20 + 35 * mins / 60);
+      $("time6Value").textContent = `${mins} دقيقة`;
+      $("hotTemp").textContent = `${hot}°C`; $("coolTemp").textContent = `${cool}°C`;
+      $("hotBody").style.background = "linear-gradient(135deg,#ef4444,#f59e0b)";
+      $("coolBody").style.background = "linear-gradient(135deg,#0284c7,#38bdf8)";
+      const diff = Math.abs(hot - cool);
+      $("eqState").textContent = diff <= 2 ? "الحالة: اتزان حراري (55°C) ⚖️" : `الحالة: فرق الحرارة ${diff}°C`;
+      $("motion").textContent = diff <= 2 ? "حركة الجزيئات: متوازنة ومستقرة" : "حركة الجزيئات: تتباطأ في الجسم الساخن";
+      if (diff <= 2) completeExperiment(6, "شارة الاتزان الحراري");
+    });
+
+    function celebrate(message = "احتفال رائع! 🎉") {
+      toast(message); tone(780);
+      const colors = ["#f97316", "#eab308", "#10b981", "#0ea5e9", "#ec4899", "#8b5cf6"];
+      for (let i = 0; i < 100; i++) pieces.push({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 120,
+        w: 6 + Math.random() * 8, h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4, vy: 2 + Math.random() * 4, rotation: Math.random() * 6
+      });
+      if (!animation) renderConfetti();
+    }
+    function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.rotation += .06;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      pieces = pieces.filter((p) => p.y < canvas.height + 30);
+      if (pieces.length) animation = requestAnimationFrame(renderConfetti);
+      else { animation = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    }
+    $("soundButton").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      $("soundButton").textContent = soundEnabled ? "🔊 الصوت: مفعل" : "🔇 الصوت: مكتوم";
+      toast(soundEnabled ? "تم تشغيل المؤثرات الصوتية" : "تم كتم المؤثرات الصوتية");
+      tone();
+    });
+    $("celebrateButton").addEventListener("click", () => celebrate("احتفال فيزيائي رائع! 🎉"));
+    $("certificateLink").addEventListener("click", () => {
+      $("certificateSection").scrollIntoView({ behavior: "smooth" });
+      celebrate("مرحباً بكِ في شهادة الإتمام! 🎓");
+    });
+    function updateName() {
+      const name = $("studentName").value.trim() || "فرح الشريف";
+      $("certStudent").textContent = name; $("certFrom").textContent = name;
+    }
+    $("studentName").addEventListener("input", updateName);
+    $("printButton").addEventListener("click", () => {
+      celebrate("تهانينا على إنجازكِ الرائع في الفيزياء! 🌟");
+      setTimeout(() => print(), 450);
+    });
+    $("certCelebrate").addEventListener("click", () => celebrate("مبارك لكِ إتمام رحلة الطاقة الحرارية! 🌟"));
+    $("certDate").textContent = new Date().toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" });
+    updateCalc();
+    $("temp1").dispatchEvent(new Event("input"));
+    $("power2").dispatchEvent(new Event("input"));
+    $("temp3").dispatchEvent(new Event("input"));
+    $("heat4").dispatchEvent(new Event("input"));
+    updateSolar();
+    $("time6").dispatchEvent(new Event("input"));
+  </script>
+</body>
+</html>
